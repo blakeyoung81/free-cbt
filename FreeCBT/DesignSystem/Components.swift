@@ -255,6 +255,7 @@ struct IconBadge: View {
 }
 
 struct EmptyStateView: View {
+    var pose: BuddyPose? = nil
     let systemImage: String
     let title: String
     let message: String
@@ -263,7 +264,11 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            IconBadge(systemName: systemImage, size: 56)
+            if let pose {
+                BuddyView(pose: pose, height: 130)
+            } else {
+                IconBadge(systemName: systemImage, size: 56)
+            }
             Text(title)
                 .font(.rounded(.title3))
                 .foregroundStyle(Theme.ink)

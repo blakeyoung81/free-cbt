@@ -15,13 +15,16 @@ final class MoodEntry {
     var level: Int
     var emotions: [String]
     var note: String
+    /// Mood factors (sleep, exercise, ...) tagged at check-in. An Insight feature.
+    var factors: [String] = []
 
-    init(date: Date = .now, level: Int, emotions: [String] = [], note: String = "") {
+    init(date: Date = .now, level: Int, emotions: [String] = [], note: String = "", factors: [String] = []) {
         self.id = UUID()
         self.date = date
         self.level = level
         self.emotions = emotions
         self.note = note
+        self.factors = factors
     }
 
     var mood: MoodLevel { MoodLevel(rawValue: level) ?? .okay }
@@ -169,5 +172,23 @@ final class InsightConversation {
             messagesData = (try? JSONEncoder().encode(newValue)) ?? Data()
             updatedAt = .now
         }
+    }
+}
+
+/// An AI-written reflection on a stretch of journal activity. An Insight feature.
+@Model
+final class WeeklyReflection {
+    var id: UUID
+    var createdAt: Date
+    var periodStart: Date
+    var periodEnd: Date
+    var text: String
+
+    init(periodStart: Date, periodEnd: Date, text: String) {
+        self.id = UUID()
+        self.createdAt = .now
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.text = text
     }
 }

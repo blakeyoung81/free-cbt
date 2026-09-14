@@ -66,7 +66,7 @@ struct SettingsView: View {
                     Text("Reminders")
                 } footer: {
                     if notificationsDenied {
-                        Text("Notifications are turned off for Free CBT. You can enable them in the Settings app.")
+                        Text("Notifications are turned off for Good Thoughts. You can enable them in the Settings app.")
                     }
                 }
 
@@ -110,7 +110,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text("Free CBT is a self-help tool based on cognitive behavioral therapy principles. It does not provide medical advice, diagnosis, or treatment, and is not a substitute for a licensed mental health professional.")
+                    Text("Good Thoughts is a self-help tool based on cognitive behavioral therapy principles. It does not provide medical advice, diagnosis, or treatment, and is not a substitute for a licensed mental health professional.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSecondary)
                     LabeledContent("Version", value: Bundle.main.appVersion)

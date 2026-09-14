@@ -8,19 +8,19 @@ struct OnboardingView: View {
 
     private let pages: [OnboardingPage] = [
         OnboardingPage(
-            symbol: "brain.head.profile",
-            title: "Untangle hard thoughts",
-            body: "Cognitive behavioral therapy (CBT) teaches you to notice the thoughts behind difficult feelings, test them, and find a more balanced view. Every CBT tool here is free."
+            pose: .wave,
+            title: "Hi, I'm Buddy",
+            body: "I'll help you untangle hard thoughts with cognitive behavioral therapy (CBT): catch the thought behind a feeling, test it, and find a fairer view. Every CBT tool here is free."
         ),
         OnboardingPage(
-            symbol: "lock.shield",
+            pose: .shield,
             title: "Your journal stays on your phone",
-            body: "Thought records, moods, and plans are stored only on this device. No account needed. You can export or erase everything at any time."
+            body: "Thought records, moods, and plans are stored only on this device, and my smart suggestions run on-device with Apple Intelligence. No account needed."
         ),
         OnboardingPage(
-            symbol: "hand.raised",
+            pose: .heart,
             title: "A tool, not a replacement for care",
-            body: "Free CBT supports your mental health but isn't therapy, diagnosis, or emergency help. If you're in crisis, call or text 988 in the US, or your local emergency number."
+            body: "Good Thoughts supports your mental health but isn't therapy, diagnosis, or emergency help. If you're in crisis, call or text 988 in the US, or your local emergency number."
         ),
     ]
 
@@ -65,7 +65,7 @@ struct OnboardingView: View {
     private func pageView(_ page: OnboardingPage) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             Spacer()
-            IconBadge(systemName: page.symbol, size: 72)
+            BuddyView(pose: page.pose, height: 190)
             Text(page.title)
                 .font(.rounded(.largeTitle, weight: .bold))
                 .foregroundStyle(Theme.ink)
@@ -83,7 +83,7 @@ struct OnboardingView: View {
 }
 
 private struct OnboardingPage {
-    let symbol: String
+    let pose: BuddyPose
     let title: String
     let body: String
 }

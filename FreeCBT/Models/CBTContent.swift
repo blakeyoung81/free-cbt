@@ -26,6 +26,42 @@ enum MoodLevel: Int, CaseIterable, Identifiable {
     }
 }
 
+enum MoodFactor: String, CaseIterable, Identifiable {
+    case sleptWell, exercise, outdoors, socialTime, alone, work, caffeine, alcohol, screens, healthyMeal
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .sleptWell: "Slept well"
+        case .exercise: "Exercise"
+        case .outdoors: "Time outside"
+        case .socialTime: "Social time"
+        case .alone: "Alone time"
+        case .work: "Work stress"
+        case .caffeine: "Caffeine"
+        case .alcohol: "Alcohol"
+        case .screens: "Lots of screens"
+        case .healthyMeal: "Ate well"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .sleptWell: "bed.double"
+        case .exercise: "figure.run"
+        case .outdoors: "tree"
+        case .socialTime: "person.2"
+        case .alone: "person"
+        case .work: "briefcase"
+        case .caffeine: "cup.and.saucer"
+        case .alcohol: "wineglass"
+        case .screens: "iphone"
+        case .healthyMeal: "fork.knife"
+        }
+    }
+}
+
 enum EmotionCatalog {
     static let difficult = [
         "Anxious", "Sad", "Angry", "Ashamed", "Guilty", "Lonely",

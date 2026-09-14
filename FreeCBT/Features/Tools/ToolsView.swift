@@ -159,7 +159,11 @@ private struct BreathingGlyph: View {
 
 struct DistortionLibraryView: View {
     var body: some View {
-        List(Distortion.all) { distortion in
+        List {
+            BuddyTip(pose: .magnifier, text: "Everyone falls into these. Spotting the pattern is the first step to loosening its grip.")
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
+            ForEach(Distortion.all) { distortion in
             NavigationLink {
                 DistortionDetailView(distortion: distortion)
             } label: {
@@ -177,6 +181,7 @@ struct DistortionLibraryView: View {
                 .padding(.vertical, 4)
             }
             .listRowBackground(Theme.surface)
+            }
         }
         .scrollContentBackground(.hidden)
         .screenBackground()

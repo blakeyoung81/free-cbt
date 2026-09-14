@@ -1,7 +1,12 @@
 // Insight chat: verifies the caller's App Store subscription, enforces a daily quota,
 // and streams a CBT-guided reply from Claude as server-sent events.
 //
-// Request:  POST { transaction_jws: string, messages: [{ role: "user" | "assistant", content: string }] }
+// Request:  POST {
+//             mode?: "chat" | "reflection",
+//             transaction_jws?: string,          // Apple-signed StoreKit 2 transaction
+//             revenuecat_app_user_id?: string,   // alternative proof via RevenueCat entitlement
+//             messages: [{ role: "user" | "assistant", content: string }]
+//           }
 // Response: text/event-stream of `data: {"type":"text","text":"..."}`, then `{"type":"done"}`
 //           or `{"type":"error","message":"..."}`.
 //
@@ -10,10 +15,15 @@ import "jsr:@supabase/functions-js@2/edge-runtime.d.ts";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { TransactionError, verifySignedTransaction } from "./appleTransaction.ts";
-import { SYSTEM_PROMPT } from "./prompt.ts";
+import { REFLECTION_PROMPT, SYSTEM_PROMPT } from "./prompt.ts";
+import { hasActiveRevenueCatEntitlement } from "./revenueCat.ts";
 
 const BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ?? "com.blakeyoung.freecbt";
-const PRODUCT_IDS = (Deno.env.get("INSIGHT_PRODUCT_IDS") ?? "com.blakeyoung.freecbt.insight.monthly").split(",");
+const PRODUCT_IDS = (
+  Deno.env.get("INSIGHT_PRODUCT_IDS") ?? "com.blakeyoung.freecbt.insight.monthly,com.blakeyoung.freecbt.insight.annual"
+).split(",");
+const REVENUECAT_SECRET_KEY = Deno.env.get("REVENUECAT_SECRET_API_KEY") ?? "";
+const REVENUECAT_ENTITLEMENT_ID = Deno.env.get("REVENUECAT_ENTITLEMENT_ID") ?? "insight";
 const MODEL = Deno.env.get("CLAUDE_MODEL") ?? "claude-opus-5";
 const EFFORT = Deno.env.get("CLAUDE_EFFORT") ?? "medium";
 const DAILY_LIMIT = Number(Deno.env.get("INSIGHT_DAILY_MESSAGE_LIMIT") ?? "150");
@@ -21,6 +31,7 @@ const ALLOW_XCODE_TRANSACTIONS = Deno.env.get("ALLOW_XCODE_TRANSACTIONS") === "t
 
 const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 8_000;
+const MAX_REFLECTION_CHARS = 12_000;
 const APPLE_ROOT_CA_G3_URL = "https://www.apple.com/certificateauthority/AppleRootCA-G3.cer";
 const GENERIC_ERROR = "Insight is unavailable right now. Please try again in a moment.";
 
@@ -43,7 +54,7 @@ async function appleRootCertificate(): Promise<Uint8Array> {
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-function parseMessages(value: unknown): ChatMessage[] | null {
+function parseMessages(value: unknown, maxChars = MAX_MESSAGE_CHARS): ChatMessage[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const messages = value.slice(-MAX_MESSAGES);
   const parsed: ChatMessage[] = [];
@@ -51,7 +62,7 @@ function parseMessages(value: unknown): ChatMessage[] | null {
     const role = (item as ChatMessage)?.role;
     const content = (item as ChatMessage)?.content;
     if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
-    const trimmed = content.trim().slice(0, MAX_MESSAGE_CHARS);
+    const trimmed = content.trim().slice(0, maxChars);
     if (!trimmed) return null;
     parsed.push({ role, content: trimmed });
   }
@@ -80,37 +91,62 @@ Deno.serve(async (req) => {
     return json(503, { error: "not_configured", message: GENERIC_ERROR });
   }
 
-  let body: { transaction_jws?: unknown; messages?: unknown };
+  let body: { mode?: unknown; transaction_jws?: unknown; revenuecat_app_user_id?: unknown; messages?: unknown };
   try {
     body = await req.json();
   } catch {
     return json(400, { error: "invalid_json", message: "Invalid request." });
   }
 
-  const messages = parseMessages(body.messages);
-  if (!messages) return json(400, { error: "invalid_messages", message: "Invalid conversation." });
-
-  let transaction;
-  try {
-    transaction = await verifySignedTransaction(body.transaction_jws, {
-      appleRootCertificate,
-      bundleId: BUNDLE_ID,
-      productIds: PRODUCT_IDS,
-      allowXcodeEnvironment: ALLOW_XCODE_TRANSACTIONS,
-    });
-  } catch (error) {
-    if (error instanceof TransactionError) {
-      console.warn(`Rejected transaction: ${error.code} ${error.message}`);
-      return json(error.code === "invalid" ? 401 : 402, {
-        error: error.code,
-        message: "An active Insight subscription is required.",
-      });
-    }
-    console.error("Transaction verification failed", error);
-    return json(503, { error: "verification_unavailable", message: GENERIC_ERROR });
+  const mode = body.mode === "reflection" ? "reflection" : "chat";
+  const messages = parseMessages(body.messages, mode === "reflection" ? MAX_REFLECTION_CHARS : MAX_MESSAGE_CHARS);
+  if (!messages || (mode === "reflection" && messages.length !== 1)) {
+    return json(400, { error: "invalid_messages", message: "Invalid conversation." });
   }
 
-  const subject = await sha256Hex(`${transaction.environment}:${transaction.originalTransactionId}`);
+  // Authorize with the Apple-signed transaction first, then fall back to RevenueCat.
+  let subjectSource: string | null = null;
+  let rejection: TransactionError | null = null;
+  if (body.transaction_jws) {
+    try {
+      const transaction = await verifySignedTransaction(body.transaction_jws, {
+        appleRootCertificate,
+        bundleId: BUNDLE_ID,
+        productIds: PRODUCT_IDS,
+        allowXcodeEnvironment: ALLOW_XCODE_TRANSACTIONS,
+      });
+      subjectSource = `apple:${transaction.environment}:${transaction.originalTransactionId}`;
+    } catch (error) {
+      if (!(error instanceof TransactionError)) {
+        console.error("Transaction verification failed", error);
+        return json(503, { error: "verification_unavailable", message: GENERIC_ERROR });
+      }
+      console.warn(`Rejected transaction: ${error.code} ${error.message}`);
+      rejection = error;
+    }
+  }
+
+  if (!subjectSource && REVENUECAT_SECRET_KEY && body.revenuecat_app_user_id) {
+    try {
+      const active = await hasActiveRevenueCatEntitlement(body.revenuecat_app_user_id, {
+        secretKey: REVENUECAT_SECRET_KEY,
+        entitlementId: REVENUECAT_ENTITLEMENT_ID,
+      });
+      if (active) subjectSource = `revenuecat:${body.revenuecat_app_user_id}`;
+    } catch (error) {
+      console.error("RevenueCat check failed", error);
+      if (!rejection) return json(503, { error: "verification_unavailable", message: GENERIC_ERROR });
+    }
+  }
+
+  if (!subjectSource) {
+    return json(rejection?.code === "invalid" || !rejection ? 401 : 402, {
+      error: rejection?.code ?? "subscription_required",
+      message: "An active Insight subscription is required.",
+    });
+  }
+
+  const subject = await sha256Hex(subjectSource);
   const { data: allowed, error: quotaError } = await supabaseAdmin.rpc("consume_insight_quota", {
     p_subject: subject,
     p_daily_limit: DAILY_LIMIT,
@@ -124,11 +160,11 @@ Deno.serve(async (req) => {
 
   const params: Record<string, unknown> = {
     model: MODEL,
-    max_tokens: 16_000,
+    max_tokens: mode === "reflection" ? 8_000 : 16_000,
     thinking: { type: "adaptive" },
     output_config: { effort: EFFORT },
     cache_control: { type: "ephemeral" },
-    system: SYSTEM_PROMPT,
+    system: mode === "reflection" ? REFLECTION_PROMPT : SYSTEM_PROMPT,
     messages,
   };
   if (/^claude-(opus-5|fable-5)/.test(MODEL)) {

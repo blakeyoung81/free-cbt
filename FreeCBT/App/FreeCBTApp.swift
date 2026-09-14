@@ -18,6 +18,7 @@ struct FreeCBTApp: App {
             ThoughtRecord.self,
             PlannedActivity.self,
             InsightConversation.self,
+            WeeklyReflection.self,
         ])
     }
 }

@@ -46,13 +46,18 @@ struct InsightHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("What's on your mind?")
-                        .font(.rounded(.largeTitle, weight: .bold))
-                        .foregroundStyle(Theme.ink)
-                    Text("Insight guides you through CBT techniques, one question at a time. Pick a starting point or write your own.")
-                        .font(.body)
-                        .foregroundStyle(Theme.inkSecondary)
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("What's on your mind?")
+                            .font(.rounded(.largeTitle, weight: .bold))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Insight guides you through CBT techniques, one question at a time. Pick a starting point or write your own.")
+                            .font(.body)
+                            .foregroundStyle(Theme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    BuddyView(pose: .headset, height: 120)
                 }
 
                 VStack(spacing: 10) {
@@ -273,7 +278,7 @@ struct InsightChatView: View {
 
     private var intro: some View {
         HStack(alignment: .top, spacing: 12) {
-            IconBadge(systemName: "bubble.left.and.text.bubble.right", size: 36)
+            BuddyView(pose: .face, height: 40)
             Text("I'm Insight. I'll ask questions to help you look at things from a few angles. I'm an AI, not a therapist, and I can't help in an emergency.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.inkSecondary)
@@ -366,7 +371,8 @@ struct InsightChatView: View {
 
     private func requestReply(isRetry: Bool = false) {
         errorMessage = nil
-        guard let jws = store.activeTransactionJWS else {
+        let credentials = InsightService.Credentials(store: store)
+        guard !credentials.isEmpty else {
             errorMessage = InsightService.InsightError.subscriptionRequired.errorDescription
             return
         }
@@ -378,7 +384,7 @@ struct InsightChatView: View {
         streamTask = Task {
             var received = ""
             do {
-                for try await chunk in service.streamReply(to: history, transactionJWS: jws) {
+                for try await chunk in service.streamReply(to: history, credentials: credentials) {
                     received += chunk
                     streamingText = received
                 }
@@ -465,41 +471,79 @@ private struct TypingIndicator: View {
 
 // MARK: - Paywall
 
+/// Presents the paywall modally from anywhere a premium feature is tapped.
+struct InsightPaywallSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(StoreManager.self) private var store
+
+    var body: some View {
+        NavigationStack {
+            InsightPaywallView()
+                .screenBackground()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Not now") { dismiss() }
+                    }
+                }
+        }
+        .onChange(of: store.isSubscribed) { _, subscribed in
+            if subscribed { dismiss() }
+        }
+    }
+}
+
 struct InsightPaywallView: View {
     @Environment(StoreManager.self) private var store
+    @State private var selectedPlanID: String?
     @State private var errorMessage: String?
     @State private var isRestoring = false
     @State private var pendingNotice = false
 
+    private var selectedPlan: StoreManager.Plan? {
+        store.plans.first { $0.id == selectedPlanID } ?? store.primaryPlan
+    }
+
     private var priceText: String {
-        store.product?.displayPrice ?? "$9.99"
+        guard let plan = selectedPlan else { return "$9.99/month" }
+        return "\(plan.price)/\(plan.periodLabel)"
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 12) {
-                    IconBadge(systemName: "bubble.left.and.text.bubble.right", size: 64)
-                    Text("Talk it through with Insight")
-                        .font(.rounded(.largeTitle, weight: .bold))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("An AI guide that walks you through what's on your mind using CBT techniques, one gentle question at a time.")
-                        .font(.title3)
-                        .foregroundStyle(Theme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 26) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Go deeper with Insight")
+                            .font(.rounded(.largeTitle, weight: .bold))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("AI guidance and patterns on top of every free CBT tool.")
+                            .font(.title3)
+                            .foregroundStyle(Theme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    BuddyView(pose: .headset, height: 132)
                 }
 
                 VStack(alignment: .leading, spacing: 18) {
-                    benefit(symbol: "arrow.triangle.branch", title: "Guided, not generic", detail: "Insight helps you name the thought, weigh the evidence, and find a next step.")
-                    benefit(symbol: "square.and.pencil", title: "Reflect on your records", detail: "Share a finished thought record and dig deeper together.")
-                    benefit(symbol: "iphone", title: "Sessions saved on your phone", detail: "Messages are processed to generate replies but never stored on our servers.")
+                    benefit(symbol: "bubble.left.and.text.bubble.right", title: "Talk it through", detail: "An AI guide walks you through what's on your mind with CBT techniques, one question at a time.")
+                    benefit(symbol: "text.page", title: "Weekly reflections", detail: "A kind, written look back at your moods, thoughts, and wins, with one idea for the week ahead.")
+                    benefit(symbol: "chart.dots.scatter", title: "Mood patterns", detail: "Tag sleep, exercise, and more. See what lifts your mood, plus time-of-day trends and full history.")
+                    benefit(symbol: "square.and.pencil", title: "Reflect on your records", detail: "Share a thought record with Insight and dig deeper together.")
                 }
                 .card()
 
-                Text("Every other tool in Free CBT stays free, forever.")
+                Text("Every CBT tool in Good Thoughts stays free, forever.")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.accent)
+
+                if store.plans.count > 1 {
+                    VStack(spacing: 10) {
+                        ForEach(store.plans) { plan in
+                            planRow(plan)
+                        }
+                    }
+                }
 
                 VStack(spacing: 12) {
                     Button {
@@ -508,11 +552,15 @@ struct InsightPaywallView: View {
                         if store.isPurchasing {
                             ProgressView().tint(Theme.onAccent)
                         } else {
-                            Text("Subscribe for \(priceText)/month")
+                            Text("Subscribe for \(priceText)")
                         }
                     }
                     .buttonStyle(.primary)
-                    .disabled(store.product == nil || store.isPurchasing)
+                    .disabled(selectedPlan == nil || store.isPurchasing)
+
+                    if store.productLoadState == .loading && store.plans.isEmpty {
+                        ProgressView()
+                    }
 
                     if store.productLoadState == .failed {
                         Button("Couldn't reach the App Store. Try again") {
@@ -544,7 +592,7 @@ struct InsightPaywallView: View {
                 .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("\(priceText) per month. Payment is charged to your Apple ID. The subscription renews automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings.")
+                    Text("\(priceText). Payment is charged to your Apple ID. The subscription renews automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings.")
                     Text("Insight is not therapy, medical advice, or a crisis service, and AI can make mistakes. If you're in crisis, call or text 988.")
                     HStack(spacing: 16) {
                         Link("Terms of Use", destination: AppConfig.termsURL)
@@ -563,8 +611,40 @@ struct InsightPaywallView: View {
         .navigationTitle("Insight")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            if store.product == nil { await store.loadProducts() }
+            if store.plans.isEmpty { await store.loadProducts() }
         }
+    }
+
+    private func planRow(_ plan: StoreManager.Plan) -> some View {
+        let isSelected = plan.id == selectedPlan?.id
+        return Button {
+            selectedPlanID = plan.id
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(plan.isAnnual ? "Yearly" : "Monthly")
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                    if let monthly = plan.monthlyEquivalent {
+                        Text(monthly)
+                            .font(.caption)
+                            .foregroundStyle(Theme.inkSecondary)
+                    }
+                }
+                Spacer()
+                Text("\(plan.price)/\(plan.periodLabel)")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Theme.accent : Theme.inkTertiary)
+            }
+            .padding(16)
+            .background(isSelected ? Theme.accentSoft : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(isSelected ? Theme.accent.opacity(0.5) : Theme.hairline))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func benefit(symbol: String, title: String, detail: String) -> some View {
@@ -583,10 +663,11 @@ struct InsightPaywallView: View {
     }
 
     private func purchase() async {
+        guard let plan = selectedPlan else { return }
         errorMessage = nil
         pendingNotice = false
         do {
-            switch try await store.purchase() {
+            switch try await store.purchase(plan) {
             case .pending: pendingNotice = true
             case .success, .cancelled: break
             }

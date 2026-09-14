@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		187FAC8EE68A46CB2301A519 /* IntelligenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D76DB728678602A203E92A /* IntelligenceService.swift */; };
 		1CB18B6EA84AD032C071ADD1 /* CBTContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC377D286D942A7A6101D4B /* CBTContent.swift */; };
 		1D53D7303B2191FDFAD30DA0 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F3DD702B2CD6517C131A02 /* TodayView.swift */; };
 		22CEC124B5EBFEB607277D13 /* InsightViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB74020F77C6378D0E66A1 /* InsightViews.swift */; };
@@ -14,6 +15,7 @@
 		2FE2D85F96A049C8CB8B9977 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 380D4F7DA55189974A30599B /* AppConfig.swift */; };
 		377D794B3B418C6997AB9DD9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 72641DE3528374726327D4E5 /* PrivacyInfo.xcprivacy */; };
 		39D50EEBE6FAEE8B71BB2450 /* FreeCBTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F51944B646A480541BC9E54 /* FreeCBTApp.swift */; };
+		3C376EF8DC504742B30DDB1C /* Buddy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8887C934FF36CEE00C9F55F6 /* Buddy.swift */; };
 		42E5241B6E425D771E17F87A /* ThoughtRecordFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC4FE8FF03222B051D7580E /* ThoughtRecordFlow.swift */; };
 		51BB0B68382DA353AB436F5B /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35FDBD19414B8523BAB4BD2C /* ToolsView.swift */; };
 		57A474BFA8D9E3372E0E8D82 /* MoodCheckInSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3BA7619891A979F7B2B3BD /* MoodCheckInSheet.swift */; };
@@ -27,6 +29,7 @@
 		9ECA12A8947F55F077F07CD0 /* BreathingAndGrounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70990DC2C5861D36BFF2741C /* BreathingAndGrounding.swift */; };
 		A4FD7215C2043AAABA13B193 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41B3D6A8D90D21378487D4EE /* Assets.xcassets */; };
 		ACADC0AAB219C32D344A2C13 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FE1732DE32086ACBF65684 /* JournalView.swift */; };
+		B2EAD5F44ABA6585264F1028 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 27BBCFBD738AD174F5C5EAED /* RevenueCat */; };
 		D4CC66A1FC67B3D24DE51495 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F649538152A561A8C91AAB /* Theme.swift */; };
 		EA46D1FF06281513020231C9 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA71818E1D492EC0E9B86659 /* OnboardingView.swift */; };
 		FB35543D797D0C61AF9A04AB /* InsightService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5699248A5358D8D10271FDD /* InsightService.swift */; };
@@ -44,6 +47,7 @@
 
 /* Begin PBXFileReference section */
 		02BCF5580B4F79C2594F7183 /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
+		15D76DB728678602A203E92A /* IntelligenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelligenceService.swift; sourceTree = "<group>"; };
 		1C541BA3EDD45D2E2EE1F248 /* FreeCBT.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FreeCBT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2F51944B646A480541BC9E54 /* FreeCBTApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeCBTApp.swift; sourceTree = "<group>"; };
 		35FDBD19414B8523BAB4BD2C /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
@@ -57,6 +61,7 @@
 		76AD55B12EED211E1734FC94 /* FreeCBTTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeCBTTests.swift; sourceTree = "<group>"; };
 		80806E64C87DA140404CC58D /* prompt.ts */ = {isa = PBXFileReference; path = prompt.ts; sourceTree = "<group>"; };
 		87DC66D9D56A15BDD9E70CD1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		8887C934FF36CEE00C9F55F6 /* Buddy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buddy.swift; sourceTree = "<group>"; };
 		8989149BAB625334045BF6A3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		8C701723D8F001FFFD1906D4 /* FreeCBTTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FreeCBTTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		969724830977572CA88627F4 /* deno.lock */ = {isa = PBXFileReference; path = deno.lock; sourceTree = "<group>"; };
@@ -76,6 +81,17 @@
 		F8F649538152A561A8C91AAB /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		FAA4422CDFE2D14F42D2D76B /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B0F56030C977CBA4A68FA8B0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2EAD5F44ABA6585264F1028 /* RevenueCat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		055FA6ACBC7603C1C0D4E725 /* Onboarding */ = {
@@ -106,6 +122,7 @@
 		2080BBD4431E583EEF1E74C9 /* DesignSystem */ = {
 			isa = PBXGroup;
 			children = (
+				8887C934FF36CEE00C9F55F6 /* Buddy.swift */,
 				87DC66D9D56A15BDD9E70CD1 /* Components.swift */,
 				F8F649538152A561A8C91AAB /* Theme.swift */,
 			);
@@ -153,6 +170,7 @@
 			children = (
 				FAA4422CDFE2D14F42D2D76B /* AppServices.swift */,
 				D5699248A5358D8D10271FDD /* InsightService.swift */,
+				15D76DB728678602A203E92A /* IntelligenceService.swift */,
 				B72EFB53A77BB9FB0FE95FFA /* StoreManager.swift */,
 			);
 			path = Services;
@@ -301,6 +319,7 @@
 			buildPhases = (
 				C68294956AED71A67E6666A5 /* Sources */,
 				1D5460E12849E194D9EFF2A7 /* Resources */,
+				B0F56030C977CBA4A68FA8B0 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -308,6 +327,7 @@
 			);
 			name = FreeCBT;
 			packageProductDependencies = (
+				27BBCFBD738AD174F5C5EAED /* RevenueCat */,
 			);
 			productName = FreeCBT;
 			productReference = 1C541BA3EDD45D2E2EE1F248 /* FreeCBT.app */;
@@ -359,6 +379,9 @@
 			);
 			mainGroup = C7A3AAF1DACBAC42422BC355;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FBB1DA8CD5D7FDB53CE317F3 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2F4865E0B8DD62BB25893A61 /* Products */;
 			projectDirPath = "";
@@ -399,11 +422,13 @@
 				2FE2D85F96A049C8CB8B9977 /* AppConfig.swift in Sources */,
 				7FA14C6EEE19E7C99A2B044C /* AppServices.swift in Sources */,
 				9ECA12A8947F55F077F07CD0 /* BreathingAndGrounding.swift in Sources */,
+				3C376EF8DC504742B30DDB1C /* Buddy.swift in Sources */,
 				1CB18B6EA84AD032C071ADD1 /* CBTContent.swift in Sources */,
 				8F4F859EE17E6C687297BFC4 /* Components.swift in Sources */,
 				39D50EEBE6FAEE8B71BB2450 /* FreeCBTApp.swift in Sources */,
 				FB35543D797D0C61AF9A04AB /* InsightService.swift in Sources */,
 				22CEC124B5EBFEB607277D13 /* InsightViews.swift in Sources */,
+				187FAC8EE68A46CB2301A519 /* IntelligenceService.swift in Sources */,
 				ACADC0AAB219C32D344A2C13 /* JournalView.swift in Sources */,
 				7FB18FCFF6BE91013DDE4902 /* Models.swift in Sources */,
 				57A474BFA8D9E3372E0E8D82 /* MoodCheckInSheet.swift in Sources */,
@@ -464,7 +489,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9X9R4HD2GJ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -524,7 +549,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9X9R4HD2GJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -564,10 +589,10 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Free CBT";
+				INFOPLIST_KEY_CFBundleDisplayName = "Good Thoughts";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Free CBT uses Face ID to keep your journal private.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Good Thoughts uses Face ID to keep your journal private.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -607,10 +632,10 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Free CBT";
+				INFOPLIST_KEY_CFBundleDisplayName = "Good Thoughts";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Free CBT uses Face ID to keep your journal private.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Good Thoughts uses Face ID to keep your journal private.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -673,6 +698,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FBB1DA8CD5D7FDB53CE317F3 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.89.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		27BBCFBD738AD174F5C5EAED /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FBB1DA8CD5D7FDB53CE317F3 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CE65A3B5C7B3A7963DA3280C /* Project object */;
 }

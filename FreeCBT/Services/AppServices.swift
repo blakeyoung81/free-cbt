@@ -73,7 +73,7 @@ struct LockScreenView: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            IconBadge(systemName: "lock.fill", size: 64)
+            BuddyView(pose: .shield, height: 170)
             Text("Your journal is locked")
                 .font(.rounded(.title2))
                 .foregroundStyle(Theme.ink)
@@ -129,7 +129,7 @@ enum ReminderScheduler {
 
 enum DataExporter {
     private struct Export: Encodable {
-        struct Mood: Encodable { let date: Date; let mood: String; let emotions: [String]; let note: String }
+        struct Mood: Encodable { let date: Date; let mood: String; let emotions: [String]; let factors: [String]; let note: String }
         struct Record: Encodable {
             let date: Date; let situation: String; let emotions: [EmotionRating]; let automaticThought: String
             let beliefBefore: Int; let thinkingTraps: [String]; let evidenceFor: String; let evidenceAgainst: String
@@ -140,12 +140,14 @@ enum DataExporter {
             let done: Bool; let actualEnjoyment: Int?; let actualAccomplishment: Int?; let note: String
         }
         struct Session: Encodable { let title: String; let createdAt: Date; let messages: [InsightMessage] }
+        struct Reflection: Encodable { let createdAt: Date; let periodStart: Date; let periodEnd: Date; let text: String }
 
         let exportedAt: Date
         let moods: [Mood]
         let thoughtRecords: [Record]
         let activities: [Activity]
         let insightSessions: [Session]
+        let weeklyReflections: [Reflection]
     }
 
     @MainActor
@@ -154,10 +156,11 @@ enum DataExporter {
         let records = try context.fetch(FetchDescriptor<ThoughtRecord>(sortBy: [SortDescriptor(\.createdAt)]))
         let activities = try context.fetch(FetchDescriptor<PlannedActivity>(sortBy: [SortDescriptor(\.scheduledFor)]))
         let sessions = try context.fetch(FetchDescriptor<InsightConversation>(sortBy: [SortDescriptor(\.createdAt)]))
+        let reflections = try context.fetch(FetchDescriptor<WeeklyReflection>(sortBy: [SortDescriptor(\.createdAt)]))
 
         let export = Export(
             exportedAt: .now,
-            moods: moods.map { .init(date: $0.date, mood: $0.mood.label, emotions: $0.emotions, note: $0.note) },
+            moods: moods.map { .init(date: $0.date, mood: $0.mood.label, emotions: $0.emotions, factors: $0.factors.compactMap { MoodFactor(rawValue: $0)?.label }, note: $0.note) },
             thoughtRecords: records.map {
                 .init(date: $0.createdAt, situation: $0.situation, emotions: $0.emotions, automaticThought: $0.automaticThought,
                       beliefBefore: $0.beliefBefore, thinkingTraps: $0.distortions.map(\.name), evidenceFor: $0.evidenceFor,
@@ -169,14 +172,15 @@ enum DataExporter {
                       predictedEnjoyment: $0.predictedEnjoyment, done: $0.isDone, actualEnjoyment: $0.actualEnjoyment,
                       actualAccomplishment: $0.actualAccomplishment, note: $0.note)
             },
-            insightSessions: sessions.map { .init(title: $0.title, createdAt: $0.createdAt, messages: $0.messages) }
+            insightSessions: sessions.map { .init(title: $0.title, createdAt: $0.createdAt, messages: $0.messages) },
+            weeklyReflections: reflections.map { .init(createdAt: $0.createdAt, periodStart: $0.periodStart, periodEnd: $0.periodEnd, text: $0.text) }
         )
 
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
 
-        let url = FileManager.default.temporaryDirectory.appending(path: "free-cbt-export.json")
+        let url = FileManager.default.temporaryDirectory.appending(path: "good-thoughts-export.json")
         try encoder.encode(export).write(to: url, options: .atomic)
         return url
     }
@@ -187,6 +191,7 @@ enum DataExporter {
         try context.delete(model: ThoughtRecord.self)
         try context.delete(model: PlannedActivity.self)
         try context.delete(model: InsightConversation.self)
+        try context.delete(model: WeeklyReflection.self)
         try context.save()
     }
 }

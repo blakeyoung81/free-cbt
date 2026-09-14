@@ -199,7 +199,7 @@ struct GroundingView: View {
                 } else {
                     Spacer()
                     VStack(alignment: .leading, spacing: 16) {
-                        IconBadge(systemName: "checkmark", size: 64)
+                        BuddyView(pose: .heart, height: 160)
                         Text("You're here, right now")
                             .font(.rounded(.largeTitle, weight: .bold))
                             .foregroundStyle(Theme.ink)

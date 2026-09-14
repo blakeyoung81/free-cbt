@@ -6,11 +6,17 @@ struct MoodCheckInSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(StoreManager.self) private var store
 
     @State private var level: MoodLevel
     @State private var emotions: Set<String> = []
     @State private var note = ""
+    @State private var factors: Set<String> = []
     @State private var didSave = false
+    @State private var showPaywall = false
+    @State private var suggestingEmotions = false
+    @State private var suggestionMessage: String?
+    @State private var showCrisis = false
 
     init(initialLevel: MoodLevel) {
         self.initialLevel = initialLevel
@@ -61,6 +67,12 @@ struct MoodCheckInSheet: View {
                         text: $note,
                         minHeight: 96
                     )
+
+                    if OnDeviceIntelligence.isAvailable && !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        emotionSuggestionButton
+                    }
+
+                    factorsSection
                 }
                 .padding(Theme.gutter)
             }
@@ -80,6 +92,94 @@ struct MoodCheckInSheet: View {
                     .background(Theme.canvas)
             }
             .sensoryFeedback(.success, trigger: didSave)
+            .sheet(isPresented: $showPaywall) { InsightPaywallSheet() }
+            .sheet(isPresented: $showCrisis) { NavigationStack { CrisisResourcesView() } }
+        }
+    }
+
+    private var emotionSuggestionButton: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                suggestEmotions()
+            } label: {
+                HStack(spacing: 8) {
+                    if suggestingEmotions {
+                        ProgressView().tint(Theme.accent)
+                    } else {
+                        Image(systemName: "apple.intelligence")
+                    }
+                    Text(suggestingEmotions ? "Buddy is reading your note" : "Help me name the feeling")
+                    Spacer()
+                    Text("On device")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.inkSecondary)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .padding(14)
+                .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.pressable)
+            .disabled(suggestingEmotions)
+
+            if let suggestionMessage {
+                Text(suggestionMessage)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSecondary)
+            }
+        }
+    }
+
+    private var factorsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text("What's been going on today?")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                if !store.isSubscribed { InsightBadge() }
+            }
+            FlowLayout(spacing: 8) {
+                ForEach(MoodFactor.allCases) { factor in
+                    Chip(title: factor.label, isSelected: factors.contains(factor.rawValue)) {
+                        guard store.isSubscribed else {
+                            showPaywall = true
+                            return
+                        }
+                        if factors.contains(factor.rawValue) {
+                            factors.remove(factor.rawValue)
+                        } else {
+                            factors.insert(factor.rawValue)
+                        }
+                    }
+                    .opacity(store.isSubscribed ? 1 : 0.6)
+                }
+            }
+            Text(store.isSubscribed
+                 ? "Tagging factors lets Trends show what lifts or lowers your mood."
+                 : "With Insight, tag factors like sleep and exercise to see what affects your mood.")
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSecondary)
+        }
+    }
+
+    private func suggestEmotions() {
+        if CrisisDetector.containsCrisisLanguage(note) {
+            showCrisis = true
+            return
+        }
+        suggestingEmotions = true
+        suggestionMessage = nil
+        Task {
+            defer { suggestingEmotions = false }
+            do {
+                let suggested = try await OnDeviceIntelligence.suggestEmotions(note: note)
+                withAnimation(.smooth) { emotions.formUnion(suggested) }
+                suggestionMessage = suggested.isEmpty
+                    ? "Buddy wasn't sure. Pick whatever feels closest."
+                    : "Buddy picked \(suggested.joined(separator: ", ")). Change anything that doesn't fit."
+            } catch {
+                suggestionMessage = (error as? LocalizedError)?.errorDescription
+            }
         }
     }
 
@@ -104,7 +204,13 @@ struct MoodCheckInSheet: View {
 
     private func save() {
         let ordered = (EmotionCatalog.difficult + EmotionCatalog.pleasant).filter { emotions.contains($0) }
-        context.insert(MoodEntry(level: level.rawValue, emotions: ordered, note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+        let orderedFactors = MoodFactor.allCases.map(\.rawValue).filter { factors.contains($0) }
+        context.insert(MoodEntry(
+            level: level.rawValue,
+            emotions: ordered,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            factors: orderedFactors
+        ))
         try? context.save()
         didSave = true
         dismiss()

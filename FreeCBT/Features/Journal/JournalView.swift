@@ -71,6 +71,7 @@ struct JournalView: View {
     private var thoughtsSection: some View {
         if filteredRecords.isEmpty {
             EmptyStateView(
+                pose: searchText.isEmpty ? .scroll : .magnifier,
                 systemImage: "square.and.pencil",
                 title: searchText.isEmpty ? "No thought records yet" : "No matches",
                 message: searchText.isEmpty
@@ -106,6 +107,7 @@ struct JournalView: View {
     private var moodsSection: some View {
         if moods.isEmpty {
             EmptyStateView(
+                pose: .welcome,
                 systemImage: "cloud.sun",
                 title: "No check-ins yet",
                 message: "Logging your mood a few times a day helps you spot patterns over time.",
@@ -161,6 +163,7 @@ struct JournalView: View {
         let done = activities.filter(\.isDone)
         if done.isEmpty {
             EmptyStateView(
+                pose: .steps,
                 systemImage: "figure.walk",
                 title: "No completed activities",
                 message: "Plan something small in Tools, then rate how it actually went. The gap between expected and real enjoyment is often surprising."

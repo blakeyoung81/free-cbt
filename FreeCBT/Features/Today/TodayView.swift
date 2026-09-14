@@ -105,6 +105,7 @@ struct TodayView: View {
     // MARK: Sections
 
     private var header: some View {
+        HStack(alignment: .bottom, spacing: 8) {
         VStack(alignment: .leading, spacing: 4) {
             Text(Date.now, format: .dateTime.weekday(.wide).month(.wide).day())
                 .font(.subheadline.weight(.medium))
@@ -118,6 +119,9 @@ struct TodayView: View {
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 2)
             }
+        }
+        Spacer(minLength: 0)
+        BuddyView(pose: .wave, height: 104)
         }
     }
 
@@ -177,9 +181,6 @@ struct TodayView: View {
             showThoughtRecord = true
         } label: {
             VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(Theme.onAccent)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Work through a thought")
                         .font(.rounded(.title2, weight: .bold))
@@ -199,8 +200,15 @@ struct TodayView: View {
                 .padding(.top, 4)
             }
             .padding(22)
+            .padding(.trailing, 70)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .bottomTrailing) {
+                BuddyView(pose: .scales, height: 128)
+                    .offset(x: 6, y: 8)
+                    .clipped()
+            }
             .background(Theme.accent, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         }
         .buttonStyle(.pressable)
     }

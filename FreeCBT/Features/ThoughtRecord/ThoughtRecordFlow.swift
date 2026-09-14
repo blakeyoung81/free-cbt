@@ -61,6 +61,11 @@ struct ThoughtRecordFlow: View {
     @State private var savedRecord: ThoughtRecord?
     @State private var confirmDiscard = false
     @State private var customEmotion = ""
+    @State private var trapReasons: [String: String] = [:]
+    @State private var balancedIdeas: [String] = []
+    @State private var aiLoading = false
+    @State private var aiError: String?
+    @State private var showCrisis = false
 
     var body: some View {
         NavigationStack {
@@ -113,6 +118,7 @@ struct ThoughtRecordFlow: View {
                 .accessibilityLabel("Close")
             }
         }
+        .sheet(isPresented: $showCrisis) { NavigationStack { CrisisResourcesView() } }
         .confirmationDialog("Discard this thought record?", isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button("Discard", role: .destructive) { dismiss() }
             Button("Keep writing", role: .cancel) {}
@@ -176,7 +182,10 @@ struct ThoughtRecordFlow: View {
     private var stepContent: some View {
         switch step {
         case .situation:
-            LabeledEditor(label: "The situation", prompt: CBTPrompts.situation, text: $draft.situation, minHeight: 160)
+            VStack(alignment: .leading, spacing: 20) {
+                LabeledEditor(label: "The situation", prompt: CBTPrompts.situation, text: $draft.situation, minHeight: 160)
+                BuddyTip(pose: .magnifier, text: "Detectives start with the facts. Just what happened, not what it meant.")
+            }
 
         case .emotions:
             emotionsStep
@@ -194,6 +203,7 @@ struct ThoughtRecordFlow: View {
             VStack(alignment: .leading, spacing: 20) {
                 quotedThought
                 LabeledEditor(label: "What supports it", prompt: CBTPrompts.evidenceFor, text: $draft.evidenceFor, minHeight: 160)
+                BuddyTip(pose: .scales, text: "Only facts count here. Feelings and guesses go in a different pile.")
             }
 
         case .evidenceAgainst:
@@ -207,6 +217,9 @@ struct ThoughtRecordFlow: View {
             VStack(alignment: .leading, spacing: 20) {
                 quotedThought
                 LabeledEditor(label: "Balanced thought", prompt: CBTPrompts.balanced, text: $draft.balancedThought, minHeight: 140)
+                if OnDeviceIntelligence.isAvailable {
+                    balancedIdeasSection
+                }
                 helperQuestions(CBTPrompts.balancedHelpers)
             }
 
@@ -253,6 +266,10 @@ struct ThoughtRecordFlow: View {
         VStack(alignment: .leading, spacing: 10) {
             quotedThought
                 .padding(.bottom, 6)
+            if OnDeviceIntelligence.isAvailable {
+                aiButton(title: trapReasons.isEmpty ? "Ask Buddy to spot traps" : "Ask Buddy again", action: suggestTraps)
+                    .padding(.bottom, 6)
+            }
             ForEach(Distortion.all) { distortion in
                 let isSelected = draft.distortionIDs.contains(distortion.id)
                 Button {
@@ -272,6 +289,13 @@ struct ThoughtRecordFlow: View {
                                 .font(.subheadline)
                                 .foregroundStyle(Theme.inkSecondary)
                                 .multilineTextAlignment(.leading)
+                            if let reason = trapReasons[distortion.id] {
+                                Label(reason, systemImage: "apple.intelligence")
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.accent)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(.top, 4)
+                            }
                         }
                         Spacer(minLength: 0)
                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -361,6 +385,125 @@ struct ThoughtRecordFlow: View {
         .card(padding: 16)
     }
 
+    // MARK: Apple Intelligence
+
+    private func aiButton(title: String, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: action) {
+                HStack(spacing: 10) {
+                    if aiLoading {
+                        ProgressView().tint(Theme.accent)
+                    } else {
+                        Image(systemName: "apple.intelligence")
+                    }
+                    Text(aiLoading ? "Buddy is thinking" : title)
+                    Spacer()
+                    Text("On device")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.inkSecondary)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .padding(14)
+                .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.pressable)
+            .disabled(aiLoading)
+
+            if let aiError {
+                Text(aiError)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSecondary)
+            }
+        }
+    }
+
+    private var balancedIdeasSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            aiButton(title: balancedIdeas.isEmpty ? "Get ideas from Buddy" : "More ideas", action: suggestBalancedThoughts)
+            ForEach(balancedIdeas, id: \.self) { idea in
+                Button {
+                    draft.balancedThought = idea
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Text(idea)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.up.left")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                    }
+                    .card(padding: 14)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityHint("Uses this as your balanced thought. You can edit it.")
+            }
+            if !balancedIdeas.isEmpty {
+                Text("Tap an idea to use it, then make it your own.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSecondary)
+            }
+        }
+    }
+
+    /// Safety first: never route crisis language to a model. Show real resources instead.
+    private func needsCrisisSupport() -> Bool {
+        let text = [draft.situation, draft.automaticThought, draft.evidenceFor, draft.evidenceAgainst].joined(separator: " ")
+        if CrisisDetector.containsCrisisLanguage(text) {
+            showCrisis = true
+            return true
+        }
+        return false
+    }
+
+    private func suggestTraps() {
+        guard !needsCrisisSupport() else { return }
+        aiLoading = true
+        aiError = nil
+        Task {
+            defer { aiLoading = false }
+            do {
+                let suggestions = try await OnDeviceIntelligence.suggestThinkingTraps(
+                    thought: draft.automaticThought, situation: draft.situation
+                )
+                withAnimation(.smooth) {
+                    trapReasons = Dictionary(uniqueKeysWithValues: suggestions.map { ($0.distortionID, $0.reason) })
+                    for suggestion in suggestions where !draft.distortionIDs.contains(suggestion.distortionID) {
+                        draft.distortionIDs.append(suggestion.distortionID)
+                    }
+                }
+                if suggestions.isEmpty {
+                    aiError = "Buddy didn't spot a clear trap. That's okay, pick any that feel right to you."
+                }
+            } catch {
+                aiError = (error as? LocalizedError)?.errorDescription
+            }
+        }
+    }
+
+    private func suggestBalancedThoughts() {
+        guard !needsCrisisSupport() else { return }
+        aiLoading = true
+        aiError = nil
+        Task {
+            defer { aiLoading = false }
+            do {
+                let ideas = try await OnDeviceIntelligence.suggestBalancedThoughts(
+                    thought: draft.automaticThought,
+                    situation: draft.situation,
+                    evidenceFor: draft.evidenceFor,
+                    evidenceAgainst: draft.evidenceAgainst
+                )
+                withAnimation(.smooth) { balancedIdeas = ideas }
+            } catch {
+                aiError = (error as? LocalizedError)?.errorDescription
+            }
+        }
+    }
+
     // MARK: Logic
 
     private var allEmotionOptions: [String] {
@@ -419,6 +562,7 @@ struct ThoughtRecordFlow: View {
             if draft.beliefAfter > draft.beliefBefore { draft.beliefAfter = draft.beliefBefore }
         }
         movingForward = next.rawValue > step.rawValue
+        aiError = nil
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35)) {
             step = next
@@ -457,7 +601,7 @@ struct ThoughtRecordSummaryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 10) {
-                    IconBadge(systemName: "checkmark", size: 56)
+                    BuddyView(pose: .heart, height: 150)
                     Text("Nice work")
                         .font(.rounded(.largeTitle, weight: .bold))
                         .foregroundStyle(Theme.ink)

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx tests/appleTransaction.test.mts"
+    "test": "tsx tests/appleTransaction.test.mts && tsx tests/revenueCat.test.mts"
   },
   "devDependencies": {
     "@peculiar/x509": "2.1.0",

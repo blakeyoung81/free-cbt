@@ -63,3 +63,49 @@ final class ThoughtRecordTests: XCTestCase {
         XCTAssertEqual(conversation.messages.map(\.role), [.user, .assistant])
     }
 }
+
+final class MoodPatternTests: XCTestCase {
+    private func entry(_ level: Int, _ factors: [MoodFactor], hour: Int = 9) -> MoodEntry {
+        let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now)!
+        return MoodEntry(date: date, level: level, factors: factors.map(\.rawValue))
+    }
+
+    func testFactorImpactComparesWithAndWithout() {
+        let moods = [
+            entry(5, [.exercise]), entry(4, [.exercise]),
+            entry(2, []), entry(3, []),
+        ]
+        let impact = MoodPatterns.factorImpacts(moods: moods).first { $0.factor == .exercise }
+        XCTAssertEqual(impact?.withAverage, 4.5)
+        XCTAssertEqual(impact?.withoutAverage, 2.5)
+        XCTAssertEqual(impact?.difference, 2.0)
+    }
+
+    func testFactorNeedsEnoughDataOnBothSides() {
+        let moods = [entry(5, [.exercise]), entry(2, []), entry(3, [])]
+        XCTAssertTrue(MoodPatterns.factorImpacts(moods: moods).isEmpty)
+    }
+
+    func testDayPartsBucketByHour() {
+        let moods = [entry(4, [], hour: 8), entry(2, [], hour: 20), entry(3, [], hour: 1)]
+        let parts = Dictionary(uniqueKeysWithValues: MoodPatterns.dayParts(moods: moods).map { ($0.label, $0.average) })
+        XCTAssertEqual(parts["Morning"], 4)
+        XCTAssertEqual(parts["Evening"], 2)
+        XCTAssertEqual(parts["Night"], 3)
+    }
+
+    func testReflectionSummaryIsNilWithoutData() {
+        XCTAssertNil(ReflectionComposer.summary(moods: [], records: [], activities: [], from: .distantPast, to: .now))
+    }
+
+    func testReflectionSummaryIncludesMoodAndFactors() {
+        let moods = [entry(5, [.exercise]), entry(4, [.exercise]), entry(2, []), entry(2, [])]
+        let summary = ReflectionComposer.summary(
+            moods: moods, records: [], activities: [],
+            from: Calendar.current.date(byAdding: .day, value: -1, to: .now)!, to: Calendar.current.date(byAdding: .day, value: 1, to: .now)!
+        )
+        XCTAssertNotNil(summary)
+        XCTAssertTrue(summary!.contains("Mood check-ins: 4"))
+        XCTAssertTrue(summary!.contains("Mood with exercise: 4.5 vs 2.0 without"))
+    }
+}

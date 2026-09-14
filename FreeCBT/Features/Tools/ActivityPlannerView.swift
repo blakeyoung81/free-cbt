@@ -37,6 +37,7 @@ struct ActivityPlannerView: View {
 
             if activities.isEmpty {
                 EmptyStateView(
+                    pose: .steps,
                     systemImage: "calendar.badge.plus",
                     title: "Plan your first activity",
                     message: "Pick something you can do in under 30 minutes. Smaller is better.",
