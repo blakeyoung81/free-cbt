@@ -46,6 +46,9 @@ struct RootView: View {
         .animation(.smooth(duration: 0.25), value: lock.isLocked)
         .onChange(of: scenePhase) { _, phase in
             lock.handle(phase)
+            if phase == .active {
+                Task { await NudgeScheduler.refreshAll() }
+            }
         }
     }
 }

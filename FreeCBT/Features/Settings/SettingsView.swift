@@ -70,6 +70,16 @@ struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    ForEach(NudgeKind.allCases) { kind in
+                        NudgeSettingsRow(kind: kind)
+                    }
+                } header: {
+                    Text("Nudges from Buddy")
+                } footer: {
+                    Text("One gentle notification a day for each nudge you turn on.")
+                }
+
                 Section("Insight subscription") {
                     if store.isSubscribed {
                         LabeledContent("Status", value: "Active")
@@ -164,6 +174,58 @@ struct SettingsView: View {
         } else {
             notificationsDenied = true
             reminderEnabled = false
+        }
+    }
+}
+
+struct NudgeSettingsRow: View {
+    let kind: NudgeKind
+
+    @State private var enabled = false
+    @State private var time = Date.now
+    @State private var loaded = false
+    @State private var denied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $enabled) {
+                Label(kind.title, systemImage: kind.symbol)
+            }
+            .onChange(of: enabled) { _, isOn in
+                guard loaded else { return }
+                Task {
+                    if isOn {
+                        denied = !(await NudgeScheduler.enable(kind))
+                        if denied { enabled = false }
+                    } else {
+                        await NudgeScheduler.disable(kind)
+                    }
+                }
+            }
+
+            Text(kind.settingsDescription)
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSecondary)
+
+            if enabled {
+                DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                    .onChange(of: time) { _, newTime in
+                        guard loaded else { return }
+                        NudgeScheduler.setTime(newTime, for: kind)
+                        Task { await NudgeScheduler.reschedule(kind) }
+                    }
+            }
+
+            if denied {
+                Text("Notifications are turned off for Good Thoughts. You can enable them in the Settings app.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.alert)
+            }
+        }
+        .onAppear {
+            enabled = NudgeScheduler.isEnabled(kind)
+            time = NudgeScheduler.time(for: kind)
+            DispatchQueue.main.async { loaded = true }
         }
     }
 }

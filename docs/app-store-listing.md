@@ -29,6 +29,9 @@ Log how you feel in seconds. Charts show your mood over time and the thinking tr
 ACTIVITY PLANNER
 Low mood makes it hard to start things. Plan small activities, then compare how much you expected to enjoy them with how it actually went.
 
+DAILY NUDGES FROM BUDDY
+Optional reminders to move your body and a daily healthy-thinking tip, like self-compassion or catching "should" statements.
+
 CALM YOUR BODY
 Guided box breathing, long exhale breathing, and 5-4-3-2-1 grounding for moments when everything feels like too much.
 

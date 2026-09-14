@@ -13,6 +13,7 @@ A free cognitive behavioral therapy (CBT) app for iPhone, guided by **Buddy** th
 - **Trends**: mood chart, most common thinking traps, belief shift, activity insights
 - **Journal** with search, **App Lock** (Face ID), daily reminders, JSON export, delete everything
 - **Crisis resources** (988, Crisis Text Line, 911, international) always one tap away
+- **Buddy's nudges**: optional daily notifications to move your body and practice a healthy mindset (rotating messages, scheduled locally)
 
 **Free Apple Intelligence helpers** (iOS 26+, on-device, nothing leaves the phone)
 - "Ask Buddy to spot traps" suggests likely thinking traps with a reason for each
@@ -49,6 +50,14 @@ iPhone ──(transaction JWS + messages)──▶ insight-chat edge function
                                           ├─ consume_insight_quota() in Postgres
                                           └─ stream Claude reply (SSE) ──▶ iPhone
 ```
+
+## One-command setup
+
+```bash
+./scripts/setup.sh
+```
+
+The script walks you through Supabase login and migration, your Anthropic API key, deploying the edge function, RevenueCat (auto-creates the app, products, `insight` entitlement, and default offering, then writes the public SDK key into the app), App Store Connect, GitHub Pages for the privacy policy, and a new archive. Keys are entered in hidden macOS pop-ups and are never written to the repo.
 
 ## Getting started
 

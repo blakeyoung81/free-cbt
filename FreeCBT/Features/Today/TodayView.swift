@@ -16,6 +16,8 @@ struct TodayView: View {
     @State private var showBreathing = false
     @State private var showGrounding = false
     @State private var ratingActivity: PlannedActivity?
+    @AppStorage("nudgePromptDismissed") private var nudgePromptDismissed = false
+    @State private var nudgesOn = NudgeKind.allCases.contains(where: NudgeScheduler.isEnabled)
 
     private var todaysMoods: [MoodEntry] {
         moods.filter { Calendar.current.isDateInToday($0.date) }
@@ -56,6 +58,9 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     header
+                    if !nudgePromptDismissed && !nudgesOn {
+                        nudgePrompt
+                    }
                     moodCard
                     thoughtRecordCard
                     quickTools
@@ -123,6 +128,43 @@ struct TodayView: View {
         Spacer(minLength: 0)
         BuddyView(pose: .wave, height: 104)
         }
+    }
+
+    private var nudgePrompt: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                BuddyView(pose: .steps, height: 84)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Want a daily nudge?")
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                    Text("Buddy can remind you to move your body and share a healthy way to think each day.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack(spacing: 10) {
+                Button("Not now") {
+                    withAnimation(.smooth) { nudgePromptDismissed = true }
+                }
+                .buttonStyle(.secondary)
+                Button("Turn on") {
+                    Task {
+                        var anyEnabled = false
+                        for kind in NudgeKind.allCases {
+                            if await NudgeScheduler.enable(kind) { anyEnabled = true }
+                        }
+                        withAnimation(.smooth) {
+                            nudgesOn = anyEnabled
+                            nudgePromptDismissed = true
+                        }
+                    }
+                }
+                .buttonStyle(.primary)
+            }
+        }
+        .card()
     }
 
     private var moodCard: some View {

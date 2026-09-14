@@ -109,3 +109,20 @@ final class MoodPatternTests: XCTestCase {
         XCTAssertTrue(summary!.contains("Mood with exercise: 4.5 vs 2.0 without"))
     }
 }
+
+final class NudgeContentTests: XCTestCase {
+    func testEveryNudgeKindHasTwoWeeksOfMessages() {
+        for kind in NudgeKind.allCases {
+            XCTAssertGreaterThanOrEqual(kind.messages.count, NudgeScheduler.daysAhead, kind.rawValue)
+        }
+    }
+
+    func testNudgeCopyHasNoEmDashesAndFitsANotification() {
+        for kind in NudgeKind.allCases {
+            for message in kind.messages {
+                XCTAssertFalse((message.title + message.body).contains("\u{2014}"), message.title)
+                XCTAssertLessThanOrEqual(message.body.count, 120, message.body)
+            }
+        }
+    }
+}
