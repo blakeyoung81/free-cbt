@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@0.125.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.116.0",
+    "@peculiar/x509": "npm:@peculiar/x509@2.1.0",
+    "reflect-metadata": "npm:reflect-metadata@0.2.2"
+  }
+}

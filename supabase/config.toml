@@ -1,0 +1,7 @@
+# Supabase CLI config. Link with: supabase link --project-ref yycillqxfvpanihnfgvt
+project_id = "free-cbt"
+
+[functions.insight-chat]
+enabled = true
+# Auth is enforced inside the function by verifying the Apple-signed StoreKit transaction.
+verify_jwt = false
