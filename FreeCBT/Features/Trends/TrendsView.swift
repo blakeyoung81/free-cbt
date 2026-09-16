@@ -152,7 +152,7 @@ struct TrendsView: View {
                 .font(.headline)
                 .foregroundStyle(Theme.ink)
             Chart(dailyMoods) { point in
-                AreaMark(x: .value("Day", point.day, unit: .day), y: .value("Mood", point.average))
+                AreaMark(x: .value("Day", point.day, unit: .day), yStart: .value("Baseline", 1), yEnd: .value("Mood", point.average))
                     .foregroundStyle(Theme.accent.opacity(0.12))
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Day", point.day, unit: .day), y: .value("Mood", point.average))
@@ -164,6 +164,7 @@ struct TrendsView: View {
                     .symbolSize(dailyMoods.count > 30 ? 0 : 30)
             }
             .chartYScale(domain: 1...5)
+            .chartPlotStyle { $0.clipped() }
             .chartYAxis {
                 AxisMarks(values: [1, 3, 5]) { value in
                     AxisGridLine().foregroundStyle(Theme.hairline)

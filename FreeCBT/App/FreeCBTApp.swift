@@ -44,6 +44,9 @@ struct RootView: View {
             }
         }
         .animation(.smooth(duration: 0.25), value: lock.isLocked)
+        #if DEBUG
+        .modelContextSeeding()
+        #endif
         .onChange(of: scenePhase) { _, phase in
             lock.handle(phase)
             if phase == .active {
@@ -84,3 +87,16 @@ struct MainTabView: View {
         }
     }
 }
+
+#if DEBUG
+private struct DemoSeeder: ViewModifier {
+    @Environment(\.modelContext) private var context
+    func body(content: Content) -> some View {
+        content.onAppear { DemoData.seedIfRequested(context) }
+    }
+}
+
+private extension View {
+    func modelContextSeeding() -> some View { modifier(DemoSeeder()) }
+}
+#endif

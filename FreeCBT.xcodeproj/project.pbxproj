@@ -28,6 +28,7 @@
 		8F4F859EE17E6C687297BFC4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87DC66D9D56A15BDD9E70CD1 /* Components.swift */; };
 		91259216423CBB0A94825084 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8989149BAB625334045BF6A3 /* SettingsView.swift */; };
 		9ECA12A8947F55F077F07CD0 /* BreathingAndGrounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70990DC2C5861D36BFF2741C /* BreathingAndGrounding.swift */; };
+		9FC63CDDFB747413B975BD5C /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C792D5443A2E694C1D770B /* DemoData.swift */; };
 		A4FD7215C2043AAABA13B193 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41B3D6A8D90D21378487D4EE /* Assets.xcassets */; };
 		ACADC0AAB219C32D344A2C13 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FE1732DE32086ACBF65684 /* JournalView.swift */; };
 		B2EAD5F44ABA6585264F1028 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 27BBCFBD738AD174F5C5EAED /* RevenueCat */; };
@@ -48,6 +49,7 @@
 
 /* Begin PBXFileReference section */
 		02BCF5580B4F79C2594F7183 /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
+		13C792D5443A2E694C1D770B /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
 		15D76DB728678602A203E92A /* IntelligenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelligenceService.swift; sourceTree = "<group>"; };
 		1C541BA3EDD45D2E2EE1F248 /* FreeCBT.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FreeCBT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2F51944B646A480541BC9E54 /* FreeCBTApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeCBTApp.swift; sourceTree = "<group>"; };
@@ -145,6 +147,7 @@
 			isa = PBXGroup;
 			children = (
 				380D4F7DA55189974A30599B /* AppConfig.swift */,
+				13C792D5443A2E694C1D770B /* DemoData.swift */,
 				2F51944B646A480541BC9E54 /* FreeCBTApp.swift */,
 			);
 			path = App;
@@ -430,6 +433,7 @@
 				3C376EF8DC504742B30DDB1C /* Buddy.swift in Sources */,
 				1CB18B6EA84AD032C071ADD1 /* CBTContent.swift in Sources */,
 				8F4F859EE17E6C687297BFC4 /* Components.swift in Sources */,
+				9FC63CDDFB747413B975BD5C /* DemoData.swift in Sources */,
 				39D50EEBE6FAEE8B71BB2450 /* FreeCBTApp.swift in Sources */,
 				FB35543D797D0C61AF9A04AB /* InsightService.swift in Sources */,
 				22CEC124B5EBFEB607277D13 /* InsightViews.swift in Sources */,
