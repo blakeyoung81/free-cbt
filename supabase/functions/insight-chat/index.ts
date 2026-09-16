@@ -35,7 +35,12 @@ const MAX_REFLECTION_CHARS = 12_000;
 const APPLE_ROOT_CA_G3_URL = "https://www.apple.com/certificateauthority/AppleRootCA-G3.cer";
 const GENERIC_ERROR = "Insight is unavailable right now. Please try again in a moment.";
 
-const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+const ANTHROPIC_WORKSPACE_ID = Deno.env.get("ANTHROPIC_WORKSPACE_ID") ?? "";
+// Organization-level keys (not scoped to a workspace) must name the workspace on every request.
+const anthropic = new Anthropic({
+  apiKey: Deno.env.get("ANTHROPIC_API_KEY"),
+  defaultHeaders: ANTHROPIC_WORKSPACE_ID ? { "anthropic-workspace-id": ANTHROPIC_WORKSPACE_ID } : undefined,
+});
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL") ?? "",
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
@@ -84,6 +89,32 @@ async function sha256Hex(value: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  // Health check: confirms the Anthropic key works without revealing anything about it.
+  if (req.method === "GET" && new URL(req.url).searchParams.has("health")) {
+    if (!Deno.env.get("ANTHROPIC_API_KEY")) return json(503, { anthropic: "missing_key" });
+    try {
+      await anthropic.models.list({ limit: 1 });
+      return json(200, { anthropic: "ok", model: MODEL });
+    } catch (error) {
+      const failure = error as { status?: number; error?: { error?: { type?: string; message?: string } } };
+      const status = failure.status ?? 0;
+      const reason = failure.error?.error?.message ?? null;
+      console.error("Anthropic health check failed", status);
+      // If the key needs a workspace, list workspace ids and names (no secrets) to help configure it.
+      let workspaces: { id: string; name: string }[] | undefined;
+      if (reason?.includes("workspace")) {
+        const listing = await fetch("https://api.anthropic.com/v1/organizations/workspaces?limit=50", {
+          headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY") ?? "", "anthropic-version": "2023-06-01" },
+        }).catch(() => null);
+        if (listing?.ok) {
+          const data = await listing.json() as { data?: { id: string; name: string; archived_at?: string | null }[] };
+          workspaces = (data.data ?? []).filter((w) => !w.archived_at).map(({ id, name }) => ({ id, name }));
+        }
+      }
+      return json(503, { anthropic: "error", status, reason, workspaces });
+    }
+  }
+
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
   if (!Deno.env.get("ANTHROPIC_API_KEY")) {
