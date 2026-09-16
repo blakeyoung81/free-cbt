@@ -25,7 +25,6 @@ PROJECT_REF="yycillqxfvpanihnfgvt"
 SUPABASE_URL="https://${PROJECT_REF}.supabase.co"
 PUBLISHABLE_KEY="$(sed -n 's/.*supabasePublishableKey = "\(.*\)".*/\1/p' FreeCBT/App/AppConfig.swift)"
 ASC_APP_ID="6811934468"
-GITHUB_REPO="blakeyoung81/free-cbt"
 
 BOLD=$'\033[1m'; GREEN=$'\033[32m'; YELLOW=$'\033[33m'; RED=$'\033[31m'; DIM=$'\033[2m'; RESET=$'\033[0m'
 
@@ -52,6 +51,9 @@ confirm() {
   read -r -p "  $1 [Y/n] " reply </dev/tty || reply=""
   [[ -z "$reply" || "$reply" =~ ^[Yy] ]]
 }
+
+# ONLY_STEPS="2 4" limits which numbered steps run (default: all).
+wants() { [ -z "${ONLY_STEPS:-}" ] || [[ " ${ONLY_STEPS} " == *" $1 "* ]]; }
 
 pause() { read -r -p "  Press Return when you're done... " _ </dev/tty || true; }
 
@@ -102,7 +104,7 @@ ok "python3"
 
 # ---------------------------------------------------------------------------
 step "1. Supabase database"
-if confirm "Log in to Supabase, link project ${PROJECT_REF}, and push the database migration?"; then
+if wants 1 && confirm "Log in to Supabase, link project ${PROJECT_REF}, and push the database migration?"; then
   if ! supabase projects list >/dev/null 2>&1; then
     note "A browser window will open to log in to Supabase."
     supabase login
@@ -121,7 +123,7 @@ fi
 
 # ---------------------------------------------------------------------------
 step "2. Anthropic API key (powers Insight chat and weekly reflections)"
-if confirm "Add your Anthropic API key to Supabase secrets?"; then
+if wants 2 && confirm "Add your Anthropic API key to Supabase secrets?"; then
   ANTHROPIC_KEY="$(ask_secret "Anthropic API key" "Paste your Anthropic API key (starts with sk-ant-). It is stored only as a Supabase secret.")"
   if [ -z "$ANTHROPIC_KEY" ]; then
     warn "Skipped. Insight AI features won't work until a key is set."
@@ -142,12 +144,21 @@ if confirm "Add your Anthropic API key to Supabase secrets?"; then
     rm -f "$env_file"
     unset ANTHROPIC_KEY
     ok "ANTHROPIC_API_KEY saved to Supabase"
+    note "Checking the live Insight backend picks up the key..."
+    for attempt in 1 2 3 4 5 6; do
+      probe="$(curl -s -o /dev/null -w '%{http_code}' -X POST "${SUPABASE_URL}/functions/v1/insight-chat" \
+        -H "apikey: ${PUBLISHABLE_KEY}" -H "Content-Type: application/json" \
+        -d '{"messages":[{"role":"user","content":"hello"}]}' || echo 000)"
+      [ "$probe" = "401" ] && break
+      sleep 5
+    done
+    if [ "$probe" = "401" ]; then ok "Insight backend is live and configured"; else warn "Backend returned HTTP ${probe}. It can take a minute; re-run later to check."; fi
   fi
 fi
 
 # ---------------------------------------------------------------------------
 step "3. Deploy the insight-chat edge function"
-if confirm "Deploy insight-chat to Supabase?"; then
+if wants 3 && confirm "Deploy insight-chat to Supabase?"; then
   supabase functions deploy insight-chat --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
   ok "Function deployed"
 
@@ -167,11 +178,11 @@ fi
 
 # ---------------------------------------------------------------------------
 step "4. RevenueCat subscriptions"
-if confirm "Connect RevenueCat (creates the app, product, entitlement, and offering for you)?"; then
+if wants 4 && confirm "Connect RevenueCat (creates the app, product, entitlement, and offering for you)?"; then
   note "In RevenueCat:"
   note "  a) Create a project named \"Good Thoughts\" if you don't have one."
   note "  b) Project settings > API keys > + New secret API key"
-  note "     Version: V2. Permissions: Project configuration > Read & write."
+  note "     Version: V2 (not V1!). Permissions: Project configuration > Read & write."
   if confirm "Open the RevenueCat dashboard now?"; then open "https://app.revenuecat.com/"; fi
   pause
 
@@ -212,7 +223,7 @@ fi
 
 # ---------------------------------------------------------------------------
 step "5. App Store Connect subscription"
-if confirm "Walk through creating the Insight subscription in App Store Connect?"; then
+if wants 5 && confirm "Walk through creating the Insight subscription in App Store Connect?"; then
   note "In App Store Connect > Good Thoughts (currently named \"CBT Mood Therapy\"):"
   note "  1. App Information: rename to \"Good Thoughts: CBT Journal\"."
   note "  2. Monetization > Subscriptions > + Subscription Group: \"AI Insight\"."
@@ -227,19 +238,13 @@ if confirm "Walk through creating the Insight subscription in App Store Connect?
 fi
 
 # ---------------------------------------------------------------------------
-step "6. Privacy policy hosting (required for subscriptions)"
-note "The app links to https://blakeyoung81.github.io/free-cbt/privacy.html."
-note "Free GitHub Pages needs a public repo. The repo contains no secrets."
-if confirm "Make ${GITHUB_REPO} public and publish /docs with GitHub Pages?"; then
-  gh auth status >/dev/null 2>&1 || gh auth login
-  gh repo edit "$GITHUB_REPO" --visibility public --accept-visibility-change-consequences
-  printf '{"source":{"branch":"main","path":"/docs"}}' | gh api -X PUT "repos/${GITHUB_REPO}/pages" --input - >/dev/null
-  ok "GitHub Pages enabled. It can take a few minutes to go live."
-fi
+step "6. Privacy policy"
+ok "Hosted at https://blakeyoung81.github.io/good-thoughts/privacy.html (repo blakeyoung81/good-thoughts)"
+note "Edit docs/privacy.html here, then copy it to that repo to update the live page."
 
 # ---------------------------------------------------------------------------
 step "7. Build a new App Store archive"
-if confirm "Bump the build number, archive, and open it in Xcode for upload?"; then
+if wants 7 && confirm "Bump the build number, archive, and open it in Xcode for upload?"; then
   python3 - <<'PY'
 import re
 path = "project.yml"

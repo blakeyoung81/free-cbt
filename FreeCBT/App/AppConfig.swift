@@ -19,8 +19,8 @@ enum AppConfig {
     static let insightAnnualProductID = "com.blakeyoung.freecbt.insight.annual"
     static var insightProductIDs: [String] { [insightMonthlyProductID, insightAnnualProductID] }
 
-    static let privacyPolicyURL = URL(string: "https://blakeyoung81.github.io/free-cbt/privacy.html")!
-    static let supportURL = URL(string: "https://blakeyoung81.github.io/free-cbt/support.html")!
+    static let privacyPolicyURL = URL(string: "https://blakeyoung81.github.io/good-thoughts/privacy.html")!
+    static let supportURL = URL(string: "https://blakeyoung81.github.io/good-thoughts/support.html")!
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 }
 

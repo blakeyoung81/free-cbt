@@ -53,14 +53,14 @@ Insight is $9.99/month and renews automatically unless canceled at least 24 hour
 Good Thoughts is a self-help tool, not a replacement for professional care, and it does not diagnose or treat any condition. If you're in crisis, call or text 988 in the US or contact your local emergency number.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://blakeyoung81.github.io/free-cbt/privacy.html
+Privacy Policy: https://blakeyoung81.github.io/good-thoughts/privacy.html
 
 ## Keywords (100)
 cbt,anxiety,thought record,journal,mood tracker,therapy,mental health,breathing,depression,stress
 
 ## URLs
-- Support: https://blakeyoung81.github.io/free-cbt/support.html
-- Privacy: https://blakeyoung81.github.io/free-cbt/privacy.html
+- Support: https://blakeyoung81.github.io/good-thoughts/support.html
+- Privacy: https://blakeyoung81.github.io/good-thoughts/privacy.html
 
 ## In-app purchase
 - Type: Auto-renewable subscription

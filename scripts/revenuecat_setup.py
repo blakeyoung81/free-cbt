@@ -54,6 +54,11 @@ def request(method, path, body=None, query=None):
             if err.code == 429 and attempt < 3:
                 time.sleep(2 * (attempt + 1))
                 continue
+            if err.code in (401, 403):
+                raise RuntimeError(
+                    f"RevenueCat rejected the key (HTTP {err.code}). Use a V2 secret key with "
+                    "Project configuration set to Read & write (V1 keys don't work). Details: " + detail
+                ) from None
             raise RuntimeError(f"{method} {path} failed with {err.code}: {detail}") from None
     raise RuntimeError(f"{method} {path} failed after retries")
 
