@@ -11,7 +11,7 @@ enum AppConfig {
 
     /// RevenueCat public Apple SDK key (starts with `appl_`). Public keys are safe to ship.
     /// Leave empty to use StoreKit 2 directly (local testing with StoreKit/FreeCBT.storekit).
-    static let revenueCatAPIKey = ""
+    static let revenueCatAPIKey = "appl_BLYdXxblZCFgpkLOAnIDRAIrnTK"
     /// RevenueCat entitlement that unlocks Insight.
     static let insightEntitlementID = "insight"
 
